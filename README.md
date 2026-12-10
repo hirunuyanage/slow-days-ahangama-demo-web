@@ -23,3 +23,5 @@ npm run build    # production build in dist/
 
 ## Real photos later
 Replace `ProductVisual` with an `<img>` per product and colourway when photography is ready.
+
+Live demo: https://hirunuyanage.github.io/slow-days-ahangama-demo-web/
