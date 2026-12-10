@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
+import Rail from './Rail';
 import Hero from './Hero';
 import ProductCard from './ProductCard';
 import ProductVisual from './ProductVisual';
@@ -6,12 +7,12 @@ import VisitSection from './VisitSection';
 import { CATALOG, PRODUCT_BY_ID, SWATCHES } from '../data/products';
 import { href } from '../lib/router';
 
-function SectionHead({ eyebrow, title, action }: { eyebrow: string; title: string; action?: { label: string; to: string } }) {
+function SectionHead({ eyebrow, title, action }: { eyebrow?: string; title: string; action?: { label: string; to: string } }) {
   return (
     <div className="mb-10 flex items-end justify-between gap-6 sm:mb-14" data-reveal>
       <div>
-        <p className="caps text-mute">{eyebrow}</p>
-        <h2 className="display mt-4 text-[44px] sm:text-[64px]">{title}</h2>
+        {eyebrow && <p className="caps mb-4 text-mute">{eyebrow}</p>}
+        <h2 className="display text-[44px] sm:text-[64px]">{title}</h2>
       </div>
       {action && (
         <a href={action.to} className="caps link-u shrink-0">
@@ -26,7 +27,7 @@ function NewArrivals() {
   const items = ['frangipani-slip-dress', 'midigama-camp-shirt', 'botanical-kimono', 'galle-road-tee'].map((id) => PRODUCT_BY_ID[id]);
   return (
     <section className="wrap py-24 sm:py-32" aria-label="New arrivals">
-      <SectionHead eyebrow="Just in" title="New arrivals" action={{ label: 'View all', to: href.collection('new') }} />
+      <SectionHead title="New arrivals" action={{ label: 'View all', to: href.collection('new') }} />
       <div className="grid grid-cols-2 gap-x-3 gap-y-12 sm:gap-x-5 lg:grid-cols-4">
         {items.map((p) => (
           <ProductCard key={p.id} product={p} />
@@ -89,42 +90,32 @@ function Statement() {
 
 function LinenEdit() {
   const items = CATALOG.filter((p) => /linen/i.test(p.material) || p.kind === 'coord').slice(0, 8);
-  const scroller = useRef<HTMLDivElement>(null);
-  const nudge = (dir: number) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * 0.8, behavior: 'smooth' });
   return (
     <section className="border-t border-line py-24 sm:py-32" aria-label="The linen edit">
       <div className="wrap">
         <div className="mb-10 flex items-end justify-between gap-6 sm:mb-14" data-reveal>
           <div>
-            <p className="caps text-mute">Collection</p>
-            <h2 className="mt-4">
+            <h2>
               <span className="display text-[44px] sm:text-[64px]">The </span>
               <span className="editorial text-[48px] italic text-sea sm:text-[70px]">linen</span>
               <span className="display text-[44px] sm:text-[64px]"> edit</span>
             </h2>
+            <p className="mt-4 max-w-[44ch] text-[14px] leading-6 text-ink/70">
+              Handloom and washed linen, cut loose for thirty-degree afternoons. Swipe, drag or use the arrows to browse.
+            </p>
           </div>
-          <div className="flex shrink-0 items-center gap-6">
-            <a href={href.collection('linen')} className="caps link-u hidden sm:inline-block">
-              Shop the edit
-            </a>
-            <div className="flex">
-              <button type="button" onClick={() => nudge(-1)} aria-label="Previous" className="grid h-11 w-11 place-items-center border border-line transition hover:border-ink">
-                <span aria-hidden>←</span>
-              </button>
-              <button type="button" onClick={() => nudge(1)} aria-label="Next" className="-ml-px grid h-11 w-11 place-items-center border border-line transition hover:border-ink">
-                <span aria-hidden>→</span>
-              </button>
-            </div>
-          </div>
+          <a href={href.collection('linen')} className="caps link-u hidden shrink-0 sm:inline-block">
+            Shop the edit
+          </a>
         </div>
       </div>
-      <div ref={scroller} data-lenis-prevent-wheel className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-5 sm:gap-5 sm:px-8 lg:px-12">
+      <Rail label="The linen edit, scrollable list of pieces">
         {items.map((p) => (
-          <div key={p.id} className="w-[68vw] shrink-0 snap-start sm:w-[38vw] lg:w-[23vw]">
+          <div key={p.id} className="w-[72vw] shrink-0 snap-start sm:w-[40vw] lg:w-[calc((100vw-136px)/3.3)]">
             <ProductCard product={p} priority />
           </div>
         ))}
-      </div>
+      </Rail>
     </section>
   );
 }
@@ -133,7 +124,8 @@ function ColourStory() {
   const [active, setActive] = useState(0);
   return (
     <section className="wrap py-24 sm:py-32" aria-label="Colour story">
-      <SectionHead eyebrow="Colour story" title="Eight colours of the coast" />
+      <SectionHead title="Eight colours of the coast" />
+      <p className="-mt-6 mb-10 max-w-[48ch] text-[14px] leading-6 text-ink/70 sm:-mt-8" data-reveal>Every piece comes in colours taken from the shoreline. Hover or tap a stripe to see its name and weave.</p>
       <div className="flex h-[52vh] min-h-[320px] gap-[2px]" data-reveal>
         {SWATCHES.map((s, i) => (
           <button
@@ -175,7 +167,7 @@ function Services() {
       <div className="wrap grid sm:grid-cols-2 lg:grid-cols-4">
         {SERVICES.map((s) => (
           <div key={s.n} className="border-b border-ink/10 py-10 sm:border-r sm:px-8 sm:first:pl-0 lg:border-b-0 lg:[&:nth-child(4)]:border-r-0" data-reveal>
-            <p className="caps-sm text-sunset tabular-nums">{s.n}</p>
+            <span className="block h-[3px] w-8 bg-sunset" aria-hidden="true" />
             <h3 className="mt-6 text-[17px] font-medium tracking-[-0.01em]">{s.title}</h3>
             <p className="mt-3 max-w-[34ch] text-[13px] leading-6 text-ink/70">{s.body}</p>
           </div>
